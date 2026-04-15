@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Report {
+  id            String           @id @default(cuid())
+  reportDate    String           @unique
+  title         String
+  summary       String
+  status        String           @default("draft")
+  createdAt     DateTime         @default(now())
+  publishedAt   DateTime?
+  homepageCards HomepageCard[]
+  questions     ReportQuestion[]
+}
+
+model ReportQuestion {
+  id            String @id @default(cuid())
+  reportId      String
+  questionKey   String
+  sectionKey    String
+  questionTitle String
+  signalScore   Int
+  signalLabel   String
+  sourceLabels  String
+  answerMd      String
+  takeawayMd    String
+  sortOrder     Int
+  report        Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@unique([reportId, questionKey])
+}
+
+model HomepageCard {
+  id          String @id @default(cuid())
+  reportId    String
+  cardType    String
+  questionKey String
+  title       String
+  blurb       String
+  href        String
+  sortOrder   Int
+  report      Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}
+
+model RawItem {
+  id          String   @id @default(cuid())
+  source      String
+  externalId  String
+  payload     String
+  collectedAt DateTime @default(now())
+
+  @@unique([source, externalId])
+}
